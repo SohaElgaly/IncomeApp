@@ -37,9 +37,9 @@ struct HomeView: View {
                         Text("BALANCE")
                             .font(.caption)
                             .foregroundStyle(.white)
-                        Text("EGP 3")
+                        Text(vm.balance.formatted(.currency(code: "EGP")))
                             .font(.system(size: 42,weight: .light))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(vm.balance >= 0 ? .black : Color.primaryRed )
                     }
                     Spacer()
                 }.padding(.top)
@@ -49,17 +49,17 @@ struct HomeView: View {
                         Text("Expense")
                             .font(.system(size: 16,weight: .semibold))
                             .foregroundStyle(.white)
-                        Text("EGP 22")
+                        Text(vm.totalExpense.formatted(.currency(code: "EGP")))
                             .font(.system(size: 16,weight: .regular))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(.black)
                     }
                     VStack(alignment: .leading) {
                         Text("Income")
                             .font(.system(size: 16,weight: .semibold))
                             .foregroundStyle(.white)
-                        Text("EGP 22")
+                        Text(vm.totalIncome.formatted(.currency(code: "EGP")))
                             .font(.system(size: 16,weight: .regular))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(.black)
                     }
                 }
                 Spacer()
@@ -80,7 +80,7 @@ struct HomeView: View {
                     List {
                         ForEach(vm.transactions) { transaction in
                             Button {
-                                vm.showAddTransactionView = true
+                                vm.transactionToBeEdit = transaction
                            
                             } label: {
                                 TransactionRowView(transaction: transaction)
@@ -97,6 +97,9 @@ struct HomeView: View {
             }
             
             .navigationTitle("Income")
+            .navigationDestination(item: $vm.transactionToBeEdit, destination: { transaction in
+                AddTransactionView(transaction: transaction, vm: vm)
+            })
             .navigationDestination(isPresented: $vm.showAddTransactionView, destination: {
                 AddTransactionView(vm: vm)
             })

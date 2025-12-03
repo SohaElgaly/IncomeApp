@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct TransactionModel: Identifiable {
+struct TransactionModel: Identifiable , Hashable {
     var id = UUID()
     let title : String
     let amount: Float

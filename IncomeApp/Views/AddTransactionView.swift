@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct AddTransactionView: View {
-  
+    var transaction : TransactionModel? 
     @ObservedObject var vm : TransactionViewModel
     @Environment(\.dismiss) var dismiss
     var body: some View {
@@ -42,12 +42,24 @@ struct AddTransactionView: View {
                     return
                 }
                 let transaction = TransactionModel(title: vm.transactionTitle, amount: Float(vm.amount), type: vm.selectedType, date: Date())
-                vm.transactions.append(transaction)
+                
+                
+                if let transactionToBeEdit = vm.transactionToBeEdit {
+                    guard let indexOfTransaction = vm.transactions.firstIndex(of: transactionToBeEdit) else {
+                        vm.alertTitle = "Something went wrong"
+                        vm.alertMessage = "cannot update this transaction right now."
+                        vm.showAlert = true
+                        return
+                    }
+                    vm.transactions[indexOfTransaction] = transaction
+                } else {
+                    vm.transactions.append(transaction)
+                }
                 vm.transactionTitle = ""
                 vm.amount = 0.00
                 dismiss()
             } label: {
-                Text("Create")
+                Text(vm.transactionToBeEdit == nil ? "Create" : "Update" )
                     .font(.system(size: 15,weight: .semibold))
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
@@ -60,6 +72,13 @@ struct AddTransactionView: View {
                 Spacer()
             
         }
+        .onAppear(perform: {
+            if let transaction = transaction {
+                vm.amount = Double(transaction.amount)
+                vm.transactionTitle = transaction.title
+                vm.selectedType = transaction.type
+            }
+        })
         .padding(.top)
         .alert(vm.alertTitle, isPresented: $vm.showAlert) {
             Button("OK") {
