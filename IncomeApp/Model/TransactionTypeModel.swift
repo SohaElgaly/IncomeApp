@@ -7,6 +7,16 @@
 
 import Foundation
 
-enum TransactionType {
+enum TransactionType: String ,CaseIterable {
     case income, expense
+    
+    
+    var title: String {
+        switch self {
+        case .income:
+            return "Income"
+        case .expense:
+            return "Expense"
+        }
+    }
 }

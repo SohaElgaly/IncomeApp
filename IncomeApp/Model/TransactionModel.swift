@@ -10,6 +10,16 @@ import Foundation
 struct TransactionModel: Identifiable {
     var id = UUID()
     let title : String
-    let amount: Double
-    let type: TransactionType 
+    let amount: Float
+    let type: TransactionType
+    let date: Date
+    var displayDate: String {
+        date.formatted(date: .numeric, time: .omitted)
+    }
+    var displayAmount: String {
+        let formattedNumber = NumberFormatter()
+        formattedNumber.numberStyle = .currency
+        formattedNumber.maximumFractionDigits = 2
+        return formattedNumber.string(from: amount as NSNumber) ?? "EGP 0.00"
+    }
 }
