@@ -26,17 +26,8 @@ class TransactionViewModel : ObservableObject {
     @Published var transactions: [TransactionModel] =
     [
         TransactionModel(title: "Apple", amount: 15.5, type: .expense, date: Date()),
-        TransactionModel(title: "Banana", amount: 50.5, type: .income, date: Date()),
-        TransactionModel(title: "Oranges", amount: 100, type: .income, date: Date()),
-        TransactionModel(title: "Kiwis", amount: 500, type: .expense, date: Date()),
-        TransactionModel(title: "Avocado", amount: 45.60, type: .income, date: Date()),
-        TransactionModel(title: "Lemon", amount: 10.5, type: .expense, date: Date()),
-        TransactionModel(title: "Apple", amount: 15.5, type: .expense, date: Date()),
-        TransactionModel(title: "Banana", amount: 50.5, type: .income, date: Date()),
-        TransactionModel(title: "Oranges", amount: 100, type: .income, date: Date()),
-        TransactionModel(title: "Kiwis", amount: 500, type: .expense, date: Date()),
-        TransactionModel(title: "Avocado", amount: 45.60, type: .income, date: Date()),
-        TransactionModel(title: "Lemon", amount: 10.5, type: .expense, date: Date())
+        TransactionModel(title: "Banana", amount: 50.5, type: .income, date: Date())
+        
     ]
     
     var totalIncome: Float {
@@ -56,7 +47,32 @@ class TransactionViewModel : ObservableObject {
             totalIncome - totalExpense
         }
     
-    
+    func editTransaction() {
+        guard transactionTitle.count >= 2 else {
+            alertTitle = "Invalid Title"
+            alertMessage = "Title must be at least 2 characters long."
+            showAlert = true
+            transactionTitle = ""
+            amount = 0.00
+            return
+        }
+        let transaction = TransactionModel(title: transactionTitle, amount: Float(amount), type: selectedType, date: Date())
+        
+        
+        if let transactionToBeEdit = transactionToBeEdit {
+            guard let indexOfTransaction = transactions.firstIndex(of: transactionToBeEdit) else {
+                alertTitle = "Something went wrong"
+                alertMessage = "cannot update this transaction right now."
+                showAlert = true
+                return
+            }
+            transactions[indexOfTransaction] = transaction
+        } else {
+            transactions.append(transaction)
+        }
+        transactionTitle = ""
+        amount = 0.00
+    }
     func deleteObject(offset: IndexSet) {
         transactions.remove(atOffsets: offset)
     }

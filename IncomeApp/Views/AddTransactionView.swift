@@ -33,30 +33,7 @@ struct AddTransactionView: View {
                 .padding(.top)
             
             Button {
-                guard vm.transactionTitle.count >= 2 else {
-                    vm.alertTitle = "Invalid Title"
-                    vm.alertMessage = "Title must be at least 2 characters long."
-                    vm.showAlert = true
-                    vm.transactionTitle = ""
-                    vm.amount = 0.00
-                    return
-                }
-                let transaction = TransactionModel(title: vm.transactionTitle, amount: Float(vm.amount), type: vm.selectedType, date: Date())
-                
-                
-                if let transactionToBeEdit = vm.transactionToBeEdit {
-                    guard let indexOfTransaction = vm.transactions.firstIndex(of: transactionToBeEdit) else {
-                        vm.alertTitle = "Something went wrong"
-                        vm.alertMessage = "cannot update this transaction right now."
-                        vm.showAlert = true
-                        return
-                    }
-                    vm.transactions[indexOfTransaction] = transaction
-                } else {
-                    vm.transactions.append(transaction)
-                }
-                vm.transactionTitle = ""
-                vm.amount = 0.00
+                vm.editTransaction()
                 dismiss()
             } label: {
                 Text(vm.transactionToBeEdit == nil ? "Create" : "Update" )
